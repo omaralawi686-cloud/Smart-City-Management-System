@@ -67,15 +67,33 @@ export async function createServiceRequest(request) {
 
 /**
  * Update the status of a service request.
+ *
+ * Closing statuses (RESOLVED / REJECTED) get a resolved_at timestamp without
+ * overwriting an existing one. Reopening clears resolved_at.
  */
 export async function updateServiceRequestStatus(requestId, status) {
+    if (!['OPEN', 'IN_PROGRESS', 'RESOLVED', 'REJECTED'].includes(status)) {
+        return { data: null, error: `Invalid status: ${status}` };
+    }
+
+    const { data: existing, error: fetchError } = await supabase
+        .from('service_requests')
+        .select('resolved_at')
+        .eq('request_id', requestId)
+        .single();
+
+    if (fetchError) return { data: null, error: fetchError.message };
+
+    const isClosing = status === 'RESOLVED' || status === 'REJECTED';
+    const resolvedAt = isClosing
+        ? existing.resolved_at ?? new Date().toISOString()
+        : null;
+
     const { data, error } = await supabase
         .from('service_requests')
         .update({
             status,
-            resolved_at: status === 'RESOLVED'
-                ? new Date().toISOString()
-                : null
+            resolved_at: resolvedAt
         })
         .eq('request_id', requestId)
         .select('request_id, status, resolved_at')

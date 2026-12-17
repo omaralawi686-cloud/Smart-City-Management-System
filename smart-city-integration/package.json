@@ -7,7 +7,10 @@
     "example": "examples"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node examples/integrationTest.js",
+    "test:connection": "node examples/connectionTest.js",
+    "example": "node examples/usageExample.js",
+    "test:citizens": "node examples/citizenTest.js"
   },
   "keywords": [],
   "author": "",
