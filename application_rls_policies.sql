@@ -82,6 +82,7 @@ TO authenticated;
 
 GRANT SELECT (
     employee_id,
+    user_id,
     department_id,
     full_name,
     job_title,
@@ -89,7 +90,6 @@ GRANT SELECT (
 )
 ON public.employees
 TO authenticated;
-
 
 -- Public district access
 
